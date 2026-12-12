@@ -2,14 +2,19 @@
 
 A TI-84-style handheld calculator for biomedical equipment technicians (BMETs) and clinical engineers, built as a single static HTML file. No build step, no dependencies, no network calls.
 
-![BMET-84 calculator showing an O2 cylinder duration result](screenshots/calculator.png)
-
-<p>
-<img src="screenshots/category-dialog.png" alt="Category popup listing the ANES tools" width="32%">
-<img src="screenshots/tool-dialog.png" alt="Tool popup explaining the O2 cylinder duration formula" width="32%">
-<img src="screenshots/field-guide.png" alt="Calculator with the Field Guide panel open" width="32%">
+<p align="center">
+  <img width="300" alt="calculator" src="https://github.com/user-attachments/assets/13a25fa3-fad7-42cb-b8bf-f89706739044" />
 </p>
 
+<p align="center">
+  <img width="260" alt="category-dialog" src="https://github.com/user-attachments/assets/64c8c5e5-dc67-421d-aaba-70fe1abc80ce" />
+  &nbsp;&nbsp;
+  <img width="260" alt="tool-dialog" src="https://github.com/user-attachments/assets/b1d6dff5-0fd3-49b2-aea4-e2bd1c2ce830" />
+</p>
+
+<p align="center">
+  <img width="640" alt="field-guide" src="https://github.com/user-attachments/assets/580dd814-0a8f-42b2-ab14-091220b89ae1" />
+</p>
 ## Features
 
 A normal scientific calculator (sin, cos, tan, log, ln, sqrt, x^2, powers, parentheses, pi, ANS) plus tool menus opened with the yellow category keys:
