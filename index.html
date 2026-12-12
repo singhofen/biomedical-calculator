@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BMET-84 Clinical Engineering Calculator</title>
+<style>
+:root{--bg:#eef0f3;--fg:#1d2330;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171c;--fg:#e6e9ef}}
+:root[data-theme="dark"]{--bg:#14171c;--fg:#e6e9ef}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;justify-content:center;padding:16px}
+.calc{position:relative;width:100%;max-width:340px;margin:12px;background:linear-gradient(#f7c820,#d9a300);border-radius:20px;padding:20px 14px 16px;box-shadow:0 0 0 11px #1b1b1b,0 0 0 13px #3a3a3a,0 16px 30px #000a}
+.calc::before,.calc::after{content:"";position:absolute;top:6px;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#eaffea,#39ff14 45%,#0a8a00);box-shadow:0 0 4px #39ff14,0 0 10px #39ff14,0 0 18px #39ff1488;animation:neon 1.2s ease-in-out infinite}
+.calc::after{animation-delay:.6s}
+@keyframes neon{0%,100%{opacity:1;box-shadow:0 0 4px #39ff14,0 0 10px #39ff14,0 0 18px #39ff1488}50%{opacity:.25;box-shadow:0 0 1px #39ff14,0 0 3px #39ff1455}}
+@media (prefers-reduced-motion:reduce){.calc::before,.calc::after{animation:none}}
+.calc::before{left:9px}.calc::after{right:9px}
+.haz{height:9px;margin-top:14px;border-radius:2px;background:repeating-linear-gradient(45deg,#111 0 9px,#f7c820 9px 18px)}
+.wrap{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;align-items:flex-start;max-width:780px;width:100%}
+.calc{flex:0 1 340px}
+.guide{flex:1 1 280px;max-width:400px;margin:12px 0;background:#1b1b1b;color:#eee;border:3px solid #f7c820;border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.45}
+.guide h3{margin:0 0 6px;color:#f7c820;font-size:14px;letter-spacing:1px}
+.guide h4{margin:10px 0 2px;color:#f7c820;font-size:12px;letter-spacing:.8px}
+.guide p,.guide ol{margin:0;padding-left:0}.guide ol{padding-left:18px}
+.guide .w{margin-top:10px;padding-top:8px;border-top:1px dashed #666;font-size:11px;color:#bbb}
+.guide[hidden],.ov[hidden]{display:none}
+.bar{display:flex;gap:7px;margin-top:10px}
+.bar button{flex:1;font-size:11px;padding:7px 0;background:#111;color:#f7c820;letter-spacing:.5px}
+.ov{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.box{max-height:82vh;overflow:auto;max-width:320px;background:#1b1b1b;color:#eee;border:3px solid #f7c820;border-radius:10px;padding:14px;font-size:13px;line-height:1.45;box-shadow:0 0 0 6px #000}
+.box h3{margin:0 0 6px;color:#f7c820;font-size:14px;letter-spacing:.5px}
+.box p{margin:0 0 6px}.box .in{color:#aaa;font-size:12px}
+.box .row{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px}
+.box label{font-size:11px;color:#bbb}
+.box button{background:#e8590c;padding:8px 16px}
+.brand{display:flex;justify-content:space-between;align-items:center;background:#111;color:#f7c820;font-size:11px;letter-spacing:1px;padding:5px 8px;border-radius:4px;margin-bottom:8px;font-family:"Courier New",monospace}
+.brand i{background:#f7c820;color:#111;font-style:normal;font-weight:700;padding:1px 5px;border-radius:2px;font-size:10px}
+.brand b{font-size:12px;color:#fff}
+.lcd{background:#c9d8b6;color:#1b2a14;font-family:"Courier New",monospace;border:5px solid #111;border-radius:6px;box-shadow:inset 0 0 14px #0006,0 0 0 2px #3a3a3a;height:210px;padding:6px 8px;font-size:14px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;line-height:1.35}
+.lcd .t{background:#1b2a14;color:#c9d8b6;padding:0 4px;margin:-6px -8px auto;font-size:11px}
+.lcd .r{text-align:right;font-weight:bold}
+.lcd .sel{background:#1b2a14;color:#c9d8b6}
+.fk,.grid{display:grid;gap:7px}
+.fk{grid-template-columns:repeat(5,1fr);margin:12px 0 10px}
+.fk button[data-m=CALC]{grid-column:span 2}
+.grid{grid-template-columns:repeat(5,1fr)}
+button{border:0;border-radius:7px;padding:11px 0;font-size:14px;font-weight:700;color:#f2f2f2;background:#262626;box-shadow:0 3px 0 #000,inset 0 1px 0 #ffffff22;cursor:pointer;font-family:inherit}
+button:active{transform:translateY(1px)}
+.f{background:#111;color:#f7c820;font-size:11px;padding:9px 0;letter-spacing:.5px}
+.n{background:#3a3a3a;color:#fff;font-size:17px}
+.o{background:#1b1b1b;color:#ddd}
+.e{background:#e8590c;color:#fff}
+.c{background:#b32020;color:#fff}
+</style></head><body>
+<div class="wrap">
+<div class="calc">
+<div class="brand"><span>BMET-84 <b>CLINICAL ENG</b></span><i>CAL OK</i></div>
+<div class="lcd" id="lcd"></div>
+<div class="bar"><button id="gbtn" aria-expanded="false">FIELD GUIDE +</button><button id="ibtn">INFO ?</button></div>
+<div class="fk">
+<button class="f" data-m="ELEC">ELEC</button><button class="f" data-m="FLOW">FLOW</button><button class="f" data-m="PRESS">PRESS</button><button class="f" data-m="VITAL">VITAL</button><button class="f" data-m="ANES">ANES</button><button class="f" data-m="SURG">SURG</button><button class="f" data-m="GAS">GAS</button><button class="f" data-m="UNIT">UNIT</button><button class="f" data-m="CALC">CALC</button>
+</div>
+<div class="grid" id="grid"></div>
+<div class="haz"></div>
+</div>
+<aside class="guide" id="guide" hidden>
+<h3>FIELD GUIDE</h3>
+<ol><li>Tap a yellow category key.</li><li>Press a number to pick a tool.</li><li>Type each value, press ENTER.</li><li>CLEAR backs out. ANS recalls the last result.</li></ol>
+<p style="margin-top:6px">Keyboard works too (Enter, Esc, Backspace).</p>
+<h4>ELEC - ELECTRICAL SAFETY</h4><p>Leakage current, defib energy delivered, power, backup battery runtime. Compare results to your facility limit (NFPA 99 / IEC 60601-1).</p>
+<h4>FLOW - INFUSION PUMPS</h4><p>Rate, drip rate, time to infuse, and % error vs. set volume for analyzer PM checks.</p>
+<h4>PRESS - UNITS</h4><p>mmHg, kPa, cmH2O, psi, inHg and temperature. Analyzers and service manuals rarely use the same units.</p>
+<h4>VITAL - MONITORS / VENTS</h4><p>MAP, minute ventilation, I:E ratio, HR from R-R interval.</p>
+<h4>ANES - ANESTHESIA MACHINE</h4><p>O2 cylinder duration, vaporizer agent use, vent compliance, FiO2 from O2/air mix, ideal body weight and tidal volume.</p>
+<h4>SURG - SURGICAL</h4><p>Electrosurgical output power (I<sup>2</sup>R or V<sup>2</sup>/R), ESU % output error, CO2 insufflation gas used.</p>
+<h4>GAS - MEDICAL GAS</h4><p>Cylinder contents, Boyle's law, liquid O2 expansion, ppm to %, and leak-down rate. Factors: E O2 = 0.28 L/psi, H = 3.14 L/psi. N2O pressure stays flat until nearly empty, so weigh those cylinders.</p>
+<h4>UNIT - CONVERSIONS</h4><p>Torque (N-m, in-lb, ft-lb) for service-manual specs, flow (L/min, mL/hr, CFM), length and weight.</p>
+<p class="w">Reference tool only. Verify against the manufacturer service manual and your facility policy. Not for patient care decisions.</p>
+</aside>
+</div>
+<div class="ov" id="dlg" hidden><div class="box"><h3 id="dt"></h3><p id="dd"></p><p class="in" id="di"></p><div class="row"><label><input type="checkbox" id="skip2"> Do not show again</label><button id="dok">GOT IT</button></div></div></div>
+<script>
+const fmt=x=>isFinite(x)?String(Number(x.toPrecision(8))):"ERR";
+const M={
+ELEC:["ELECTRICAL",[
+["Ohm: V = I x R",["I (A)","R (ohm)"],(i,r)=>"V = "+fmt(i*r)+" V"],
+["Power: P = V x I",["V (V)","I (A)"],(v,i)=>"P = "+fmt(v*i)+" W"],
+["Leakage uA (V/1k)",["V across 1k (V)"],v=>"I = "+fmt(v/1000*1e6)+" uA"],
+["Defib J = 1/2 C V^2",["C (uF)","V (V)"],(c,v)=>"E = "+fmt(.5*c*1e-6*v*v)+" J"],
+["Battery runtime",["Capacity (mAh)","Load (mA)"],(c,l)=>"t = "+fmt(c/l)+" h"]]],
+FLOW:["INFUSION",[
+["Rate mL/hr",["Volume (mL)","Time (hr)"],(v,t)=>"Rate = "+fmt(v/t)+" mL/hr"],
+["Drip rate gtt/min",["Volume (mL)","Time (min)","Drop factor"],(v,t,d)=>"Rate = "+fmt(v*d/t)+" gtt/min"],
+["Pump % error",["Set vol (mL)","Measured (mL)"],(s,m)=>"Error = "+fmt((m-s)/s*100)+" %"],
+["Time to infuse",["Volume (mL)","Rate (mL/hr)"],(v,r)=>"t = "+fmt(v/r)+" hr"]]],
+PRESS:["PRESSURE / TEMP",[
+["mmHg > kPa",["mmHg"],x=>fmt(x*0.133322)+" kPa"],
+["kPa > mmHg",["kPa"],x=>fmt(x/0.133322)+" mmHg"],
+["mmHg > cmH2O",["mmHg"],x=>fmt(x*1.35951)+" cmH2O"],
+["cmH2O > mmHg",["cmH2O"],x=>fmt(x/1.35951)+" mmHg"],
+["psi > mmHg",["psi"],x=>fmt(x*51.7149)+" mmHg"],
+["F > C",["deg F"],x=>fmt((x-32)*5/9)+" C"],
+["C > F",["deg C"],x=>fmt(x*9/5+32)+" F"],
+["psi > kPa",["psi"],x=>fmt(x*6.89476)+" kPa"],
+["inHg > mmHg",["inHg"],x=>fmt(x*25.4)+" mmHg"]]],
+VITAL:["VITALS / VENT",[
+["MAP",["Systolic","Diastolic"],(s,d)=>"MAP = "+fmt((s+2*d)/3)+" mmHg"],
+["Minute ventilation",["Vt (mL)","RR (bpm)"],(v,r)=>"MV = "+fmt(v*r/1000)+" L/min"],
+["I:E ratio",["Ti (s)","Te (s)"],(i,e)=>"I:E = 1:"+fmt(e/i)],
+["Heart rate from R-R",["R-R (s)"],r=>"HR = "+fmt(60/r)+" bpm"]]]
+};
+M.UNIT=["UNIT CONVERSION",[
+["Nm > in-lb",["N-m"],x=>`${fmt(x*8.85075)} in-lb`],
+["in-lb > Nm",["in-lb"],x=>`${fmt(x/8.85075)} N-m`],
+["ft-lb > Nm",["ft-lb"],x=>`${fmt(x*1.35582)} N-m`],
+["L/min > mL/hr",["L/min"],x=>`${fmt(x*60000)} mL/hr`],
+["mL/hr > L/min",["mL/hr"],x=>`${fmt(x/60000)} L/min`],
+["CFM > L/min",["CFM"],x=>`${fmt(x*28.3168)} L/min`],
+["mm > in",["mm"],x=>`${fmt(x/25.4)} in`],
+["in > mm",["in"],x=>`${fmt(x*25.4)} mm`],
+["lb > kg",["lb"],x=>`${fmt(x*0.453592)} kg`]]];
+M.ANES=["ANESTHESIA",[
+["O2 cylinder duration",["Gauge (psi)","Flow (L/min)","Factor E=.28 H=3.14"],(p,f,k)=>`t = ${fmt((p-200)*k/f)} min<br>(200 psi reserve kept)<br>Contents = ${fmt(p*k)} L`],
+["Vaporizer agent use",["FGF (L/min)","Vapor (%)"],(f,c)=>`~${fmt(3*f*c)} mL liquid/hr`],
+["Vent compliance",["Vt (mL)","Pplat (cmH2O)","PEEP (cmH2O)"],(v,p,e)=>`C = ${fmt(v/(p-e))} mL/cmH2O`],
+["FiO2 from O2 + air",["O2 flow (L/min)","Air flow (L/min)"],(o,a)=>`FiO2 = ${fmt((o+.21*a)/(o+a)*100)} %`],
+["Ideal body wt & Vt",["Height (cm)","Sex 1=M 2=F"],(h,s)=>{const w=(s==1?50:45.5)+.91*(h-152.4);return `PBW = ${fmt(w)} kg<br>Vt 6 = ${fmt(w*6)} mL<br>Vt 8 = ${fmt(w*8)} mL`}]]];
+M.SURG=["SURGICAL",[
+["ESU power P = I^2 x R",["Current (A rms)","Load (ohm)"],(i,r)=>`P = ${fmt(i*i*r)} W`],
+["ESU power P = V^2 / R",["Voltage (V rms)","Load (ohm)"],(v,r)=>`P = ${fmt(v*v/r)} W`],
+["ESU % output error",["Set (W)","Measured (W)"],(s,m)=>`Error = ${fmt((m-s)/s*100)} %`],
+["CO2 insufflation used",["Flow (L/min)","Time (min)"],(f,t)=>`CO2 = ${fmt(f*t)} L`]]];
+M.GAS=["MEDICAL GAS",[
+["Cylinder contents (L)",["Gauge (psi)","Factor E=.28 H=3.14"],(p,k)=>`Contents = ${fmt(p*k)} L`],
+["Boyle: V2 = P1V1/P2",["P1","V1","P2"],(a,b,c)=>`V2 = ${fmt(a*b/c)}`],
+["Liquid O2 to gas (L)",["Liquid (L)"],x=>`Gas = ${fmt(x*861)} L`],
+["ppm to %",["ppm"],x=>`${fmt(x/10000)} %`],
+["Leak-down rate",["Start (psi)","End (psi)","Time (min)"],(a,b,t)=>`${fmt((a-b)/t)} psi/min<br>Total drop ${fmt(a-b)} psi`]]];
+const L=document.getElementById("lcd");
+let mode="calc",expr="",hist=[],ans=0,cat=null,tool=null,vals=[],buf="",res="";
+function render(){
+let h="";
+if(mode==="calc"){
+hist.slice(-4).forEach(x=>h+=`<div>${x[0]}</div><div class="r">${x[1]}</div>`);
+h+=`<div>${expr||""}_</div>`;
+}else if(mode==="menu"){
+h=`<div class="t">${M[cat][0]}</div>`+M[cat][1].map((t,i)=>`<div>${i+1}:${t[0]}</div>`).join("");
+}else if(mode==="input"){
+h=`<div class="t">${tool[0]}</div><div>${tool[1][vals.length]}</div><div class="sel">&gt; ${buf}_</div>`;
+}else{
+h=`<div class="t">${tool[0]}</div><div class="r" style="font-size:15px">${res}</div><div>ENTER=back</div>`;
+}
+L.innerHTML=h;}
+function ev(s){
+let e=s.replace(/\u00d7/g,"*").replace(/\u00f7/g,"/").replace(/\^/g,"**").replace(/\u03c0/g,"(3.14159265359)").replace(/ANS/g,"("+ans+")");
+e=e.replace(/sqrt\(/g,"@a(").replace(/sin\(/g,"@b(").replace(/cos\(/g,"@c(").replace(/tan\(/g,"@d(").replace(/log\(/g,"@e(").replace(/ln\(/g,"@f(");
+for(let o=(e.match(/\(/g)||[]).length-(e.match(/\)/g)||[]).length;o>0;o--)e+=")";
+if(!/^[0-9+\-*\/().@a-f\s]*$/.test(e))throw 0;
+const F={a:Math.sqrt,b:Math.sin,c:Math.cos,d:Math.tan,e:Math.log10,f:Math.log};
+e=e.replace(/@([a-f])\(/g,"F.$1(");
+return Function("F","return "+e)(F);}
+const $=id=>document.getElementById(id);
+const DESC={
+'Ohm: V = I x R':'Voltage from current and resistance. Use it for test-load voltage drops or to verify resistor values on the bench.',
+'Power: P = V x I':'Electrical power in watts from voltage and current. Handy for checking power draw against a device rating.',
+'Leakage uA (V/1k)':'Turns the voltage read across a 1 kilohm test load into leakage current (I = V / 1000). Compare the result to your facility limit.',
+'Defib J = 1/2 C V^2':'Energy stored in the defibrillator capacitor, in joules. Enter capacitance in microfarads and the charge voltage.',
+'Battery runtime':'Estimated hours of backup run time = capacity (mAh) / load (mA). Aged batteries will deliver less.',
+'Rate mL/hr':'Infusion rate = volume / time. For setting or verifying a pump rate.',
+'Drip rate gtt/min':'Gravity drip rate = volume x drop factor / minutes. The drop factor is printed on the tubing set (commonly 10, 15, 20 or 60 gtt/mL).',
+'Pump % error':'Percent error = (measured - set) / set x 100. Compare it to the manufacturer accuracy spec during PM.',
+'Time to infuse':'Hours to deliver a volume at a given rate = volume / rate.',
+'MAP':'Mean arterial pressure = (systolic + 2 x diastolic) / 3. For checking NIBP and IBP monitor readings.',
+'Minute ventilation':'Tidal volume x respiratory rate, shown in L/min. Compare it to a vent analyzer reading.',
+'I:E ratio':'Expiratory time divided by inspiratory time, shown as 1:x.',
+'Heart rate from R-R':'Heart rate = 60 / R-R interval in seconds. Useful when checking ECG simulator timing.',
+'O2 cylinder duration':'Minutes left = (gauge psi - 200 reserve) x cylinder factor / flow. Factor: E = 0.28, H = 3.14 L/psi. Also shows total contents.',
+'Vaporizer agent use':'Estimates liquid agent used per hour = 3 x fresh gas flow (L/min) x vapor %. A rule of thumb, not a measurement.',
+'Vent compliance':'Compliance = tidal volume / (plateau pressure - PEEP), in mL/cmH2O. Handy when testing a vent with a test lung.',
+'FiO2 from O2 + air':'Oxygen fraction of a blended flow = (O2 flow + 0.21 x air flow) / total flow. Check blender output.',
+'Ideal body wt & Vt':'Predicted body weight from height and sex, with 6 and 8 mL/kg tidal volume figures as a reference for lung-protective settings.',
+'ESU power P = I^2 x R':'Power delivered to a test load = current squared x resistance. Use it with the current reading from an ESU analyzer.',
+'ESU power P = V^2 / R':'Power from RMS voltage across a known load resistance.',
+'ESU % output error':'Percent difference between measured and set output power.',
+'CO2 insufflation used':'Litres of CO2 used = flow x time. Handy for checking insufflator flow and cylinder supply.',
+'Cylinder contents (L)':'Litres of gas = gauge psi x cylinder factor. Valid for compressed gases such as O2 and air, not for liquefied N2O or CO2.',
+'Boyle: V2 = P1V1/P2':'At constant temperature, pressure x volume stays constant. Enter P1, V1 and P2 in matching pressure units to get the new volume.',
+'Liquid O2 to gas (L)':'One litre of liquid oxygen expands to about 861 L of gas. Used for bulk and portable liquid O2 supply.',
+'ppm to %':'Divide ppm by 10,000 to get percent. Useful for waste anesthetic gas and gas analyzer readings.',
+'Leak-down rate':'Pressure drop per minute = (start - end) / time. For leak tests on anesthesia circuits and gas lines.'};
+function infoText(t){if(DESC[t[0]])return DESC[t[0]];if(t[0].includes(' > ')){const[a,b]=t[0].split(' > ');return 'Converts '+a+' to '+b+'. Example: 1 '+a+' = '+t[2](1);}return '';}
+let infoOpen=false;
+function openInfo(t){$('dt').textContent=t?t[0]:'INFO';$('dd').textContent=t?infoText(t):'Tap a yellow category key, then press a tool number. A popup explains what each tool does.';$('di').textContent=t?'You will enter: '+t[1].join(', '):'';$('dlg').hidden=false;infoOpen=true;}
+function closeInfo(){$('dlg').hidden=true;infoOpen=false;try{localStorage.setItem('bmetSkip',$('skip2').checked?'1':'0')}catch(e){}}
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function openCat(c){$('dt').textContent=M[c][0];$('dd').innerHTML=M[c][1].map((t,i)=>'<p><b>'+(i+1)+': '+esc(t[0])+'</b><br>'+esc(infoText(t))+'</p>').join('');$('di').textContent='Press a number on the keypad to pick a tool.';$('dlg').hidden=false;infoOpen=true;}
+function press(k){
+if(infoOpen){if(k==="ENTER"||k==="CLEAR")closeInfo();return;}
+if(mode==="menu"){
+if(/^\d$/.test(k)&&M[cat][1][k-1]){tool=M[cat][1][k-1];vals=[];buf="";mode="input";if(!$('skip2').checked)openInfo(tool);}
+else if(k==="CLEAR")mode="calc";
+}else if(mode==="input"){
+if(/^[\d.]$/.test(k))buf+=k;
+else if(k==="(-)")buf=buf.startsWith("-")?buf.slice(1):"-"+buf;
+else if(k==="DEL")buf=buf.slice(0,-1);
+else if(k==="CLEAR")mode="menu";
+else if(k==="ENTER"&&buf!==""&&!isNaN(buf)){
+vals.push(parseFloat(buf));buf="";
+if(vals.length===tool[1].length){try{res=tool[2](...vals)}catch(x){res="ERR"}ans=parseFloat(res.replace(/[^0-9.\-eE]/g,""))||ans;mode="result";}
+}
+}else if(mode==="result"){
+if(k==="ENTER"||k==="CLEAR")mode="menu";
+}else{
+if(k==="CLEAR"){expr="";}
+else if(k==="DEL")expr=expr.replace(/(sqrt\(|sin\(|cos\(|tan\(|log\(|ln\(|ANS|.)$/,"");
+else if(k==="ENTER"){if(expr){try{const r=ev(expr);hist.push([expr,fmt(r)]);ans=r;expr=""}catch(x){hist.push([expr,"ERR"]);expr=""}}}
+else if(k==="(-)")expr+="-";
+else if(k==="x\u00b2")expr+="^2";
+else if(["sqrt","sin","cos","tan","log","ln"].includes(k))expr+=k+"(";
+else expr+=k;
+}
+render();}
+const keys=[["sin","cos","tan","log","ln"],["x\u00b2","sqrt","^","(",")"],["7","8","9","\u00f7","DEL"],["4","5","6","\u00d7","CLEAR"],["1","2","3","-","ANS"],["0",".","(-)","+","ENTER"],["\u03c0"]];
+const g=document.getElementById("grid");
+keys.flat().forEach(k=>{
+const b=document.createElement("button");b.textContent=k;
+b.className=/^\d$|^\.$|^\(-\)$/.test(k)?"n":k==="ENTER"?"e":k==="CLEAR"||k==="DEL"?"c":"o";
+if(k==="\u03c0")b.style.gridColumn="span 5";
+b.onclick=()=>press(k);g.appendChild(b);});
+document.querySelectorAll(".fk button").forEach(b=>b.onclick=()=>{
+const m=b.dataset.m;if(m==="CALC"){mode="calc"}else{cat=m;mode="menu"}render();if(m!=="CALC"&&!$('skip2').checked)openCat(m);});
+document.addEventListener("keydown",e=>{
+if(document.activeElement&&document.activeElement.tagName==="BUTTON")document.activeElement.blur();
+const k=e.key;
+if(/^[\d.+\-()^]$/.test(k)){press(k==="-"&&mode==="input"?"(-)":k);}
+else if(k==="*")press("\u00d7");else if(k==="/"){e.preventDefault();press("\u00f7")}
+else if(k==="Enter")press("ENTER");else if(k==="Backspace")press("DEL");else if(k==="Escape")press("CLEAR");});
+try{$('skip2').checked=localStorage.getItem('bmetSkip')==='1'}catch(e){}
+$('dok').onclick=closeInfo;
+$('ibtn').onclick=()=>{if(infoOpen)return;if(mode==='menu')openCat(cat);else openInfo((mode==='input'||mode==='result')?tool:null)};
+$('gbtn').onclick=()=>{const g=$('guide');g.hidden=!g.hidden;$('gbtn').textContent=g.hidden?'FIELD GUIDE +':'FIELD GUIDE -';$('gbtn').setAttribute('aria-expanded',String(!g.hidden))};
+render();
+</script></body></html>
